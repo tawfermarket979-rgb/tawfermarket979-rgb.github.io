@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>توفير ماركت | Tawfer Market</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            user-select: none; /* تحسين تجربة اللمس */
+        }
+        body {
+            font-family: 'Segoe UI', 'Tahoma', system-ui, sans-serif;
+            background: #fff7ed;
+        }
+        /* تخصيص السكرول */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fed7aa;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f97316;
+            border-radius: 10px;
+        }
+        .game-canvas {
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.5);
+        }
+        .notification {
+            animation: slideFade 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        @keyframes slideFade {
+            from { transform: translateX(40px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+        .card-hover:active {
+            transform: scale(0.97);
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        .category-active {
+            background-color: #f97316 !important;
+            color: white !important;
+            box-shadow: 0 4px 8px rgba(249,115,22,0.3);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- الشاشة الرئيسية -->
+    <div id="mainScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-100 to-amber-100">
+        <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 max-w-md w-full mx-4 border border-orange-200">
+            <div class="text-center mb-8">
+                <div class="text-6xl mb-3">🛒✨</div>
+                <h1 class="text-4xl font-extrabold text-orange-600 mb-2">Tawfer Market</h1>
+                <p class="text-gray-600">تسوق ذكي | أرباح مضمونة</p>
+            </div>
+            <div class="space-y-4">
+                <button onclick="showDeveloperLogin()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl transition shadow-lg flex items-center justify-center gap-2 text-lg">👨‍💻  دخول المطور</button>
+                <button onclick="showUserRegistration()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl transition shadow-lg flex items-center justify-center gap-2 text-lg">🛍️  دخول المستخدم</button>
+            </div>
+            <p class="text-xs text-center text-gray-400 mt-8">v2.0 – نظام متكامل بأوزان دقيقة</p>
+        </div>
+    </div>
+
+    <!-- تسجيل دخول المطور -->
+    <div id="developerLogin" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-800 to-orange-900">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-orange-600">🔐 المطور</h2>
+                <p class="text-gray-500">أدخل الرمز السري</p>
+            </div>
+            <form onsubmit="checkDeveloperPassword(event)">
+                <input type="password" id="developerPassword" placeholder="الرقم السري" class="w-full p-3 border rounded-xl mb-6 text-center text-lg">
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-orange-500 text-white py-3 rounded-xl font-bold">دخول</button>
+                    <button type="button" onclick="showMainScreen()" class="flex-1 bg-gray-400 text-white py-3 rounded-xl">رجوع</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- تسجيل المستخدم -->
+    <div id="userRegistration" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 to-blue-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full shadow-xl">
+            <div class="text-center mb-5">
+                <h2 class="text-2xl font-bold text-orange-600">📝 بياناتك للتوصيل</h2>
+            </div>
+            <form onsubmit="registerUser(event)">
+                <input type="text" id="userName" placeholder="الاسم الكامل" required class="w-full p-3 border rounded-xl mb-3">
+                <input type="text" id="userAddress" placeholder="العنوان (شارع/منطقة)" required class="w-full p-3 border rounded-xl mb-3">
+                <input type="tel" id="userPhone" placeholder="رقم الهاتف" required class="w-full p-3 border rounded-xl mb-5">
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-orange-500 text-white py-3 rounded-xl font-bold">ابدأ التسوق</button>
+                    <button type="button" onclick="showMainScreen()" class="flex-1 bg-gray-400 text-white py-3 rounded-xl">رجوع</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- واجهة المطور (إدارة المنتجات) -->
+    <div id="developerInterface" class="hidden bg-orange-50 min-h-screen">
+        <nav class="bg-orange-700 text-white p-4 flex flex-wrap justify-between items-center">
+            <h1 class="text-xl font-bold">⚙️ لوحة المطور</h1>
+            <div class="flex gap-3">
+                <button onclick="showAccountsPanel()" class="bg-yellow-600 px-4 py-2 rounded-lg text-sm">💰 حسابات التجار</button>
+                <button onclick="showMainScreen()" class="bg-red-600 px-4 py-2 rounded-lg text-sm">🚪 خروج</button>
+            </div>
+        </nav>
+        <div class="p-6 max-w-6xl mx-auto">
+            <div class="bg-white p-5 rounded-2xl shadow-md mb-8">
+                <h3 class="text-xl font-bold text-orange-700 mb-4">➕ إضافة منتج جديد</h3>
+                <form onsubmit="addProduct(event)" class="grid md:grid-cols-2 gap-4">
+                    <input type="text" id="productName" placeholder="اسم المنتج" required class="p-2 border rounded-lg">
+                    <input type="number" id="productPrice" step="0.01" placeholder="سعر المشتري" required class="p-2 border rounded-lg">
+                    <input type="number" id="merchantPrice" step="0.01" placeholder="سعر التاجر" required class="p-2 border rounded-lg">
+                    <select id="productCategory" class="p-2 border rounded-lg">
+                        <option value="عروض">🔥 عروض</option><option value="لحوم">🥩 لحوم</option><option value="خضار">🥬 خضار</option><option value="فاكهة">🍎 فاكهة</option>
+                        <option value="مجمدات">🧊 مجمدات</option><option value="فراخ">🐔 فراخ</option>
+                        <option value="بقالة">🏪 بقالة</option><option value="عطارة">🌿 عطارة</option>
+                    </select>
+                    <input type="file" id="productImage" accept="image/*" class="p-2 border rounded-lg">
+                    <button type="submit" class="bg-orange-500 text-white py-2 rounded-xl col-span-2">إضافة المنتج</button>
+                </form>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-md">
+                <h3 class="text-xl font-bold mb-4">📦 قائمة المنتجات</h3>
+                <div id="productsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- لوحة حسابات التجار والطلبات -->
+    <div id="accountsPanel" class="hidden bg-gray-100 min-h-screen">
+        <div class="bg-orange-800 text-white p-4 flex flex-wrap justify-between">
+            <h2 class="text-xl font-bold">💰 حسابات التجار والأرباح</h2>
+            <button onclick="resetAllAccounts()" class="bg-red-500 px-4 py-2 rounded-lg text-sm">🔄 تصفير كامل</button>
+            <button onclick="showDeveloperInterface()" class="bg-gray-700 px-4 py-2 rounded-lg text-sm">↩️ رجوع</button>
+        </div>
+        <div class="p-6 max-w-7xl mx-auto">
+            <div id="accountsGrid" class="grid md:grid-cols-3 gap-6 mb-8"></div>
+            <div class="bg-white rounded-xl p-5 mb-6"><h3 class="font-bold text-lg">👥 العملاء المسجلون</h3><div id="usersList" class="space-y-3 mt-3"></div></div>
+            <div class="bg-white rounded-xl p-5 mb-6"><h3 class="font-bold text-lg">⚖️ طلبات فراخ تنتظر تأكيد المطور</h3><div id="pendingChickenList" class="space-y-3 mt-3"></div></div>
+            <div class="bg-white rounded-xl p-5"><h3 class="font-bold text-lg">📋 سجل الطلبات النهائية</h3><div id="ordersList" class="space-y-3 mt-3"></div></div>
+        </div>
+    </div>
+
+    <!-- واجهة المستخدم الرئيسية (السوق) -->
+    <div id="userInterface" class="hidden bg-orange-50 min-h-screen">
+        <nav class="bg-orange-600 text-white p-3 sticky top-0 z-20 shadow-md flex justify-between items-center">
+            <div><h1 class="text-xl font-bold">🛒 Tawfer Market</h1><p id="userWelcome" class="text-xs"></p></div>
+            <button onclick="showCart()" class="bg-orange-800 px-5 py-2 rounded-full flex gap-2">🛒 (<span id="cartCount">0</span>)</button>
+            <button onclick="showMainScreen()" class="bg-red-600 px-3 py-1 rounded-lg text-sm">خروج</button>
+        </nav>
+        <div class="bg-white shadow sticky top-16 z-10 p-2 flex flex-wrap gap-2 justify-center border-b">
+            <button onclick="filterProducts('all')" class="cat-filter active bg-orange-500 text-white px-4 py-1 rounded-full">الكل</button>
+            <button onclick="filterProducts('عروض')" class="cat-filter bg-gray-200 px-4 py-1 rounded-full">🔥 عروض</button>
+            <button onclick="filterProducts('لحوم')" class="cat-filter bg-gray-200 px-4 py-1 rounded-full">🥩 لحوم</button>
+            <button onclick="filterProducts('خضار')" class="cat-filter bg-gray-200 px-4 py-1 rounded-full">🥬 خضار</button>
+            <button onclick="filterProducts('فاكهة')" class="cat-filter bg-gray-200 px-4 py-1 rounded-full">🍎 فاكهة</button>
+            <button onclick="filterProducts('مجمدات')" class="cat-filter bg-gray-200 px-4 py-1 rounded-full">🧊 مجمدات</button>
+            <button onclick="filterProducts('فراخ')" class="cat-filter bg-gray-200 px-4 py-1 rounded-full">🐔 فراخ</button>
+            <button onclick="filterProducts('بقالة')" class="cat-filter bg-gray-200 px-4 py-1 rounded-full">🏪 بقالة</button>
+            <button onclick="filterProducts('عطارة')" class="cat-filter bg-gray-200 px-4 py-1 rounded-full">🌿 عطارة</button>
+        </div>
+        <div class="p-5 max-w-7xl mx-auto">
+            <div id="userProductsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </div>
+
+    <!-- نافذة الميزان الرقمي -->
+    <div id="digitalScaleModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="text-center"><h3 class="text-2xl font-bold text-orange-600">⚖️ الميزان الذكي</h3><p id="selectedProductName" class="font-bold"></p><p id="selectedProductCategory" class="text-sm text-gray-500"></p></div>
+            <div class="bg-gradient-to-r from-slate-100 to-gray-200 rounded-2xl p-5 my-4 text-center border"><span id="productWeight" class="text-5xl font-mono font-bold text-blue-700">0</span> <span class="text-lg">جرام</span><div>السعر للكيلو: <span id="productPricePerKg" class="font-bold"></span> جنيه</div><div class="text-xl font-bold text-green-700 mt-1">المجموع: <span id="productTotalPrice">0</span> ج.م</div></div>
+            <div class="grid grid-cols-4 gap-2 mb-3"><button onclick="adjustProductWeight(1000)" class="bg-purple-600 text-white p-2 rounded">+1kg</button><button onclick="adjustProductWeight(500)" class="bg-blue-600 p-2 rounded text-white">+500g</button><button onclick="adjustProductWeight(100)" class="bg-blue-500 p-2 rounded">+100g</button><button onclick="adjustProductWeight(50)" class="bg-blue-400 p-2 rounded">+50g</button>
+            <button onclick="adjustProductWeight(-1000)" class="bg-red-600 p-2 rounded">-1kg</button><button onclick="adjustProductWeight(-500)" class="bg-red-500 p-2 rounded">-500g</button><button onclick="adjustProductWeight(-100)" class="bg-red-400 p-2 rounded">-100g</button><button onclick="resetProductWeight()" class="bg-gray-600 p-2 rounded">صفر</button>
+            <button onclick="adjustProductWeight(10)" class="bg-green-600 p-2 rounded">+10g</button><button onclick="adjustProductWeight(5)" class="bg-green-500 p-2 rounded">+5g</button><button onclick="adjustProductWeight(1)" class="bg-green-400 p-2 rounded">+1g</button><button onclick="setCommonWeight()" id="commonWeightBtn" class="bg-indigo-600 p-2 rounded">1kg</button></div>
+            <div class="flex gap-2 mb-4"><input type="number" id="manualWeight" placeholder="وزن يدوي (جرام)" class="border rounded-lg p-2 flex-1"><button onclick="setManualWeight()" class="bg-orange-500 px-4 rounded-lg">تطبيق</button></div>
+            <div class="flex gap-3"><button onclick="addWeighedProductToCart()" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-bold">➕ إضافة للسلة</button><button onclick="hideDigitalScale()" class="flex-1 bg-gray-500 text-white py-3 rounded-xl">إلغاء</button></div>
+        </div>
+    </div>
+
+    <!-- نافذة السلة -->
+    <div id="cartModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 max-h-[80vh] overflow-auto">
+            <div class="flex justify-between"><h2 class="text-2xl font-bold text-orange-600">🛒 سلة المشتريات</h2><button onclick="hideCart()" class="text-3xl">&times;</button></div>
+            <div id="cartItems" class="space-y-3 my-5"></div>
+            <div class="border-t pt-4 flex justify-between items-center"><span class="font-bold text-xl">الإجمالي:</span><span id="cartTotal" class="text-2xl font-bold text-orange-600">0 ج.م</span></div>
+            <button onclick="confirmOrder()" class="w-full bg-green-600 text-white py-3 rounded-xl mt-5 font-bold">✅ تأكيد الطلب وإرساله على واتساب</button>
+        </div>
+    </div>
+
+
+    <div id="notification" class="hidden fixed top-5 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-full shadow-xl z-[100] text-center whitespace-nowrap notification"></div>
+
+    <script>
+        // --- البيانات الأساسية ---
+        const CATALOG_VERSION='2026-12-22'; const DEFAULT_PRODUCTS=[{"name": "عرض ٥ كيلو تشكيلة لحوم (مفروم، كفتة أرز، كفتة شوي، حواوشي، كبدة)", "price": 1299, "category": "عروض", "unit": "عرض", "image": "🔥", "id": 1000, "merchantPrice": 1299}, {"name": "عرض ١٠ كيلو فراخ بيضاء", "price": 810, "category": "عروض", "unit": "عرض", "image": "🐔", "id": 1001, "merchantPrice": 810}, {"name": "عرض ٥ كيلو وراك", "price": 455, "category": "عروض", "unit": "عرض", "image": "🍗", "id": 1002, "merchantPrice": 455}, {"name": "عرض ١٠ كيلو وراك", "price": 910, "category": "عروض", "unit": "عرض", "image": "🍗", "id": 1003, "merchantPrice": 910}, {"name": "عرض ٣ كيلو لحم مفروم فريش", "price": 1040, "category": "عروض", "unit": "عرض", "image": "🥩", "id": 1004, "merchantPrice": 1040}, {"name": "عرض الخميس: ك مفروم + ك كبدة اسكندراني + ك سجق بلدي", "price": 899, "category": "عروض", "unit": "عرض", "image": "🥩", "id": 1005, "merchantPrice": 899}, {"name": "عرض ٤ كيلو: كفتة أرز + كفتة شوي + حواوشي + كبدة", "price": 970, "category": "عروض", "unit": "عرض", "image": "🥩", "id": 1006, "merchantPrice": 970}, {"name": "نص العرض: نص كفتة أرز + نص كفتة شوي + نص حواوشي + نص كبدة", "price": 485, "category": "عروض", "unit": "عرض", "image": "🥩", "id": 1007, "merchantPrice": 485}, {"name": "فراخ بيضاء", "price": 85, "category": "فراخ", "unit": null, "image": "🐔", "id": 1008, "merchantPrice": 85}, {"name": "وراك فريش", "price": 95, "category": "فراخ", "unit": null, "image": "🍗", "id": 1009, "merchantPrice": 95}, {"name": "فراخ بلدي رزي", "price": 145, "category": "فراخ", "unit": null, "image": "🐔", "id": 1010, "merchantPrice": 145}, {"name": "فراخ حشو شامورت", "price": 155, "category": "فراخ", "unit": null, "image": "🐔", "id": 1011, "merchantPrice": 155}, {"name": "بانيه / صدور", "price": 225, "category": "فراخ", "unit": null, "image": "🐔", "id": 1012, "merchantPrice": 225}, {"name": "استربس / كوردن بلو", "price": 225, "category": "فراخ", "unit": null, "image": "🐔", "id": 1013, "merchantPrice": 225}, {"name": "شيش طاووق", "price": 215, "category": "فراخ", "unit": null, "image": "🍢", "id": 1014, "merchantPrice": 215}, {"name": "دبابيس", "price": 135, "category": "فراخ", "unit": null, "image": "🍗", "id": 1015, "merchantPrice": 135}, {"name": "أجنحة", "price": 60, "category": "فراخ", "unit": null, "image": "🍗", "id": 1016, "merchantPrice": 60}, {"name": "كبدة وقوانص", "price": 105, "category": "فراخ", "unit": null, "image": "🐔", "id": 1017, "merchantPrice": 105}, {"name": "هياكل", "price": 40, "category": "فراخ", "unit": null, "image": "🐔", "id": 1018, "merchantPrice": 40}, {"name": "شاورما فراخ ٦٠٠جم", "price": 130, "category": "فراخ", "unit": "عبوة", "image": "🌯", "id": 1019, "merchantPrice": 130}, {"name": "٢ جوز سمان العابد", "price": 160, "category": "فراخ", "unit": "عبوة", "image": "🐦", "id": 1020, "merchantPrice": 160}, {"name": "لحم قطع أحمر", "price": 380, "category": "لحوم", "unit": null, "image": "🥩", "id": 1021, "merchantPrice": 380}, {"name": "لحم مفروم", "price": 190, "category": "لحوم", "unit": "نص كيلو", "image": "🥩", "id": 1022, "merchantPrice": 190}, {"name": "بفتيك مدقوق", "price": 220, "category": "لحوم", "unit": "نص كيلو", "image": "🥩", "id": 1023, "merchantPrice": 220}, {"name": "برجر توفير ١٠ قطع", "price": 185, "category": "لحوم", "unit": "نص كيلو", "image": "🍔", "id": 1024, "merchantPrice": 185}, {"name": "كفتة أرز جملي", "price": 130, "category": "لحوم", "unit": "نص كيلو", "image": "🥩", "id": 1025, "merchantPrice": 130}, {"name": "كفتة شوي", "price": 170, "category": "لحوم", "unit": "نص كيلو", "image": "🥩", "id": 1026, "merchantPrice": 170}, {"name": "حواوشي متبل", "price": 130, "category": "لحوم", "unit": "نص كيلو", "image": "🥩", "id": 1027, "merchantPrice": 130}, {"name": "سجق لحم صافي", "price": 180, "category": "لحوم", "unit": "نص كيلو", "image": "🌭", "id": 1028, "merchantPrice": 180}, {"name": "سجق شرقي", "price": 125, "category": "لحوم", "unit": "نص كيلو", "image": "🌭", "id": 1029, "merchantPrice": 125}, {"name": "كبدة اسكندراني", "price": 130, "category": "لحوم", "unit": "نص كيلو", "image": "🥩", "id": 1030, "merchantPrice": 130}, {"name": "كبدة شرايح", "price": 130, "category": "لحوم", "unit": "نص كيلو", "image": "🥩", "id": 1031, "merchantPrice": 130}, {"name": "طبق ممبار متنضف", "price": 110, "category": "لحوم", "unit": "طبق", "image": "🥩", "id": 1032, "merchantPrice": 110}, {"name": "شاورما لحمة ٦٠٠جم", "price": 220, "category": "لحوم", "unit": "عبوة", "image": "🌯", "id": 1033, "merchantPrice": 220}, {"name": "استربس (ولعتين)", "price": 320, "category": "لحوم", "unit": "عبوة", "image": "🍗", "id": 1034, "merchantPrice": 320}, {"name": "سمك جزل (ولعتين)", "price": 320, "category": "لحوم", "unit": "عبوة", "image": "🐟", "id": 1035, "merchantPrice": 320}, {"name": "شيش طاووق متبل (ولعتين)", "price": 270, "category": "لحوم", "unit": "عبوة", "image": "🍢", "id": 1036, "merchantPrice": 270}, {"name": "سمك فيليه أبيض بدون دهون", "price": 185, "category": "لحوم", "unit": "عبوة", "image": "🐟", "id": 1037, "merchantPrice": 185}, {"name": "كباب مشكل جاست فروزن ٨٠٠جم", "price": 370, "category": "مجمدات", "unit": "عبوة", "image": "🍢", "id": 1038, "merchantPrice": 370}, {"name": "سجق بقري مدخن ٤٠٠جم", "price": 155, "category": "مجمدات", "unit": "عبوة", "image": "🌭", "id": 1039, "merchantPrice": 155}, {"name": "سجق بقري مدخن ٨٠٠جم", "price": 310, "category": "مجمدات", "unit": "عبوة", "image": "🌭", "id": 1040, "merchantPrice": 310}, {"name": "برجر ميني ٤٠٠جم", "price": 150, "category": "مجمدات", "unit": "عبوة", "image": "🍔", "id": 1041, "merchantPrice": 150}, {"name": "برجر ميني ٨٠٠جم", "price": 290, "category": "مجمدات", "unit": "عبوة", "image": "🍔", "id": 1042, "merchantPrice": 290}, {"name": "برجر جامبو", "price": 290, "category": "مجمدات", "unit": "عبوة", "image": "🍔", "id": 1043, "merchantPrice": 290}, {"name": "برجر جبنة", "price": 300, "category": "مجمدات", "unit": "عبوة", "image": "🍔", "id": 1044, "merchantPrice": 300}, {"name": "برجر بسطرمة وكيري ٤٠٠جم", "price": 173, "category": "مجمدات", "unit": "عبوة", "image": "🍔", "id": 1045, "merchantPrice": 173}, {"name": "حواوشي طرب استيك ٥ رغيف", "price": 245, "category": "مجمدات", "unit": "عبوة", "image": "🥙", "id": 1046, "merchantPrice": 245}, {"name": "استيك برجر ٤٠٠جم", "price": 173, "category": "مجمدات", "unit": "عبوة", "image": "🍔", "id": 1047, "merchantPrice": 173}, {"name": "كفتة على الفحم ٤٠٠جم", "price": 150, "category": "مجمدات", "unit": "عبوة", "image": "🍢", "id": 1048, "merchantPrice": 150}, {"name": "كفتة على الفحم ٨٠٠جم", "price": 290, "category": "مجمدات", "unit": "عبوة", "image": "🍢", "id": 1049, "merchantPrice": 290}, {"name": "طماطم درجة أولى", "price": 20, "category": "خضار", "unit": null, "image": "🍅", "id": 1050, "merchantPrice": 20}, {"name": "كابوتشا", "price": 20, "category": "خضار", "unit": null, "image": "🥬", "id": 1051, "merchantPrice": 20}, {"name": "كرنب سلطة أبيض", "price": 35, "category": "خضار", "unit": null, "image": "🥬", "id": 1052, "merchantPrice": 35}, {"name": "بطاطس", "price": 35, "category": "خضار", "unit": null, "image": "🥔", "id": 1053, "merchantPrice": 35}, {"name": "بصل أحمر", "price": 30, "category": "خضار", "unit": null, "image": "🧅", "id": 1054, "merchantPrice": 30}, {"name": "بصل أبيض", "price": 30, "category": "خضار", "unit": null, "image": "🧅", "id": 1055, "merchantPrice": 30}, {"name": "خيار", "price": 35, "category": "خضار", "unit": null, "image": "🥒", "id": 1056, "merchantPrice": 35}, {"name": "جزر", "price": 35, "category": "خضار", "unit": null, "image": "🥕", "id": 1057, "merchantPrice": 35}, {"name": "ليمون", "price": 37, "category": "خضار", "unit": null, "image": "🍋", "id": 1058, "merchantPrice": 37}, {"name": "فلفل أخضر رومي", "price": 30, "category": "خضار", "unit": null, "image": "🫑", "id": 1059, "merchantPrice": 30}, {"name": "فلفل حامي أخضر", "price": 25, "category": "خضار", "unit": null, "image": "🌶️", "id": 1060, "merchantPrice": 25}, {"name": "باذنجان رومي", "price": 25, "category": "خضار", "unit": null, "image": "🍆", "id": 1061, "merchantPrice": 25}, {"name": "كوسة بلدي", "price": 45, "category": "خضار", "unit": null, "image": "🥒", "id": 1062, "merchantPrice": 45}, {"name": "خضرة", "price": 3.5, "category": "خضار", "unit": "حزمة", "image": "☘️", "id": 1063, "merchantPrice": 3.5}, {"name": "نعناع", "price": 5, "category": "خضار", "unit": "حزمة", "image": "🌿", "id": 1064, "merchantPrice": 5}, {"name": "بصل أخضر", "price": 8, "category": "خضار", "unit": "حزمة", "image": "🧅", "id": 1065, "merchantPrice": 8}, {"name": "ثوم شبكة", "price": 40, "category": "خضار", "unit": null, "image": "🧄", "id": 1066, "merchantPrice": 40}, {"name": "قلقاس", "price": 35, "category": "خضار", "unit": null, "image": "🌰", "id": 1067, "merchantPrice": 35}, {"name": "بطاطا سكري", "price": 25, "category": "خضار", "unit": null, "image": "🍠", "id": 1068, "merchantPrice": 25}, {"name": "فلفل ألوان", "price": 60, "category": "خضار", "unit": null, "image": "🫑", "id": 1069, "merchantPrice": 60}, {"name": "فلفل حامي أحمر", "price": 45, "category": "خضار", "unit": null, "image": "🌶️", "id": 1070, "merchantPrice": 45}, {"name": "بنجر", "price": 25, "category": "خضار", "unit": null, "image": "🔴", "id": 1071, "merchantPrice": 25}, {"name": "ثوم مفصص", "price": 60, "category": "خضار", "unit": "نص كيلو", "image": "🧄", "id": 1072, "merchantPrice": 60}, {"name": "ذرة سكري", "price": 65, "category": "خضار", "unit": null, "image": "🌽", "id": 1073, "merchantPrice": 65}, {"name": "جنزبيل", "price": 40, "category": "خضار", "unit": "طبق", "image": "🫚", "id": 1074, "merchantPrice": 40}, {"name": "ورق عنب", "price": 35, "category": "خضار", "unit": "كيس", "image": "🍃", "id": 1075, "merchantPrice": 35}, {"name": "ورق عنب", "price": 65, "category": "خضار", "unit": "برطمان", "image": "🍃", "id": 1076, "merchantPrice": 65}, {"name": "موز", "price": 40, "category": "فاكهة", "unit": null, "image": "🍌", "id": 1077, "merchantPrice": 40}, {"name": "فراولة", "price": 65, "category": "فاكهة", "unit": null, "image": "🍓", "id": 1078, "merchantPrice": 65}, {"name": "كيوي إيطالي", "price": 12, "category": "فاكهة", "unit": "حبة", "image": "🥝", "id": 1079, "merchantPrice": 12}, {"name": "بلح أسود سكري", "price": 45, "category": "فاكهة", "unit": null, "image": "🌴", "id": 1080, "merchantPrice": 45}, {"name": "كاكا", "price": 60, "category": "فاكهة", "unit": null, "image": "🟠", "id": 1081, "merchantPrice": 60}, {"name": "يوسفي بلدي", "price": 35, "category": "فاكهة", "unit": null, "image": "🍊", "id": 1082, "merchantPrice": 35}, {"name": "كلمنتينا", "price": 30, "category": "فاكهة", "unit": null, "image": "🍊", "id": 1083, "merchantPrice": 30}, {"name": "برتقال بُسرة", "price": 30, "category": "فاكهة", "unit": null, "image": "🍊", "id": 1084, "merchantPrice": 30}, {"name": "برتقال بلدي", "price": 30, "category": "فاكهة", "unit": null, "image": "🍊", "id": 1085, "merchantPrice": 30}, {"name": "برتقال سكري", "price": 30, "category": "فاكهة", "unit": null, "image": "🍊", "id": 1086, "merchantPrice": 30}, {"name": "جوافة", "price": 30, "category": "فاكهة", "unit": null, "image": "🍐", "id": 1087, "merchantPrice": 30}, {"name": "رمان منفلوط", "price": 60, "category": "فاكهة", "unit": null, "image": "🔴", "id": 1088, "merchantPrice": 60}, {"name": "تفاح مستورد", "price": 88, "category": "فاكهة", "unit": null, "image": "🍎", "id": 1089, "merchantPrice": 88}, {"name": "مانجو", "price": 70, "category": "فاكهة", "unit": null, "image": "🥭", "id": 1090, "merchantPrice": 70}, {"name": "برقوق جوهرة", "price": 95, "category": "فاكهة", "unit": null, "image": "🍑", "id": 1091, "merchantPrice": 95}, {"name": "جبنة رودس", "price": 60, "category": "بقالة", "unit": "نص كيلو", "image": "🧀", "id": 1092, "merchantPrice": 60}, {"name": "جبنة رودس جولد طبيعي", "price": 90, "category": "بقالة", "unit": "نص كيلو", "image": "🧀", "id": 1093, "merchantPrice": 90}, {"name": "جبنة رودس", "price": 33, "category": "بقالة", "unit": "ربع كيلو", "image": "🧀", "id": 1094, "merchantPrice": 33}, {"name": "جبنة عبور", "price": 55, "category": "بقالة", "unit": "نص كيلو", "image": "🧀", "id": 1095, "merchantPrice": 55}, {"name": "جبنة عبور طبيعي", "price": 90, "category": "بقالة", "unit": "نص كيلو", "image": "🧀", "id": 1096, "merchantPrice": 90}, {"name": "جبنة عبور", "price": 30, "category": "بقالة", "unit": "ربع كيلو", "image": "🧀", "id": 1097, "merchantPrice": 30}, {"name": "جبنة عبور جولد", "price": 45, "category": "بقالة", "unit": "ربع كيلو", "image": "🧀", "id": 1098, "merchantPrice": 45}, {"name": "جبنة دومتي فيتا بلس", "price": 58, "category": "بقالة", "unit": "نص كيلو", "image": "🧀", "id": 1099, "merchantPrice": 58}, {"name": "جبنة دومتي فيتا بلس", "price": 28, "category": "بقالة", "unit": "ربع كيلو", "image": "🧀", "id": 1100, "merchantPrice": 28}, {"name": "عسل أسود", "price": 35, "category": "بقالة", "unit": "نص كيلو", "image": "🍯", "id": 1101, "merchantPrice": 35}, {"name": "طحينة", "price": 50, "category": "بقالة", "unit": "ربع كيلو", "image": "🏪", "id": 1102, "merchantPrice": 50}, {"name": "سكر", "price": 35, "category": "بقالة", "unit": "كيلو", "image": "🏪", "id": 1103, "merchantPrice": 35}, {"name": "ملح كوكس", "price": 22, "category": "بقالة", "unit": "عبوة", "image": "🧂", "id": 1104, "merchantPrice": 22}, {"name": "خل سندباد", "price": 18, "category": "بقالة", "unit": "عبوة", "image": "🏪", "id": 1105, "merchantPrice": 18}, {"name": "خل هارفست", "price": 20, "category": "بقالة", "unit": "عبوة", "image": "🏪", "id": 1106, "merchantPrice": 20}, {"name": "صلصة هارفست", "price": 38, "category": "بقالة", "unit": "عبوة", "image": "🍅", "id": 1107, "merchantPrice": 38}, {"name": "بخيرة", "price": 45, "category": "بقالة", "unit": "كيلو", "image": "🏪", "id": 1108, "merchantPrice": 45}, {"name": "بخيرة", "price": 27, "category": "بقالة", "unit": "نص كيلو", "image": "🏪", "id": 1109, "merchantPrice": 27}, {"name": "عبور", "price": 24, "category": "بقالة", "unit": "نص كيلو", "image": "🏪", "id": 1110, "merchantPrice": 24}, {"name": "رز بلدي عريض سايب", "price": 33, "category": "بقالة", "unit": "كيلو", "image": "🍚", "id": 1111, "merchantPrice": 33}, {"name": "رز بلدي رفيع", "price": 31, "category": "بقالة", "unit": "كيلو", "image": "🍚", "id": 1112, "merchantPrice": 31}, {"name": "رز بسمتي هندي أصلي", "price": 110, "category": "بقالة", "unit": "كيلو", "image": "🍚", "id": 1113, "merchantPrice": 110}, {"name": "رز حبوبة أحمر", "price": 34, "category": "بقالة", "unit": "كيلو", "image": "🍚", "id": 1114, "merchantPrice": 34}, {"name": "رز حبوبة موف", "price": 42, "category": "بقالة", "unit": "كيلو", "image": "🍚", "id": 1115, "merchantPrice": 42}, {"name": "دقيق حبوبة", "price": 37, "category": "بقالة", "unit": "كيلو", "image": "🏪", "id": 1116, "merchantPrice": 37}, {"name": "دقيق سايب", "price": 32, "category": "بقالة", "unit": "كيلو", "image": "🏪", "id": 1117, "merchantPrice": 32}, {"name": "لبن عبور", "price": 52, "category": "بقالة", "unit": "عبوة", "image": "🥛", "id": 1118, "merchantPrice": 52}, {"name": "لبن المراعي", "price": 57, "category": "بقالة", "unit": "عبوة", "image": "🥛", "id": 1119, "merchantPrice": 57}, {"name": "لبن لمار", "price": 52, "category": "بقالة", "unit": "عبوة", "image": "🥛", "id": 1120, "merchantPrice": 52}, {"name": "لبن جهينة", "price": 57, "category": "بقالة", "unit": "عبوة", "image": "🥛", "id": 1121, "merchantPrice": 57}, {"name": "مكرونة سايبة", "price": 32, "category": "بقالة", "unit": "كيلو", "image": "🍝", "id": 1122, "merchantPrice": 32}, {"name": "مكرونة أكياس", "price": 20, "category": "بقالة", "unit": "كيس", "image": "🍝", "id": 1123, "merchantPrice": 20}, {"name": "فاصوليا بلدي", "price": 30, "category": "بقالة", "unit": "ربع كيلو", "image": "🫘", "id": 1124, "merchantPrice": 30}, {"name": "لوبيا بلدي", "price": 30, "category": "بقالة", "unit": "ربع كيلو", "image": "🫘", "id": 1125, "merchantPrice": 30}, {"name": "لوبيا مستورد", "price": 40, "category": "بقالة", "unit": "ربع كيلو", "image": "🫘", "id": 1126, "merchantPrice": 40}, {"name": "فول مدشوش", "price": 70, "category": "بقالة", "unit": "كيلو", "image": "🫘", "id": 1127, "merchantPrice": 70}, {"name": "فول تدميس بلدي رقم ١", "price": 75, "category": "بقالة", "unit": "كيلو", "image": "🫘", "id": 1128, "merchantPrice": 75}, {"name": "عدس بجبة", "price": 20, "category": "بقالة", "unit": "ربع كيلو", "image": "🏪", "id": 1129, "merchantPrice": 20}, {"name": "عدس أصفر", "price": 20, "category": "بقالة", "unit": "ربع كيلو", "image": "🏪", "id": 1130, "merchantPrice": 20}, {"name": "ترمس سريع", "price": 25, "category": "بقالة", "unit": "ربع كيلو", "image": "🏪", "id": 1131, "merchantPrice": 25}, {"name": "حمص شام", "price": 35, "category": "بقالة", "unit": "ربع كيلو", "image": "🏪", "id": 1132, "merchantPrice": 35}, {"name": "ذرة فيشار", "price": 20, "category": "بقالة", "unit": "ربع كيلو", "image": "🍿", "id": 1133, "merchantPrice": 20}, {"name": "فريك سايب", "price": 20, "category": "بقالة", "unit": "ربع كيلو", "image": "🏪", "id": 1134, "merchantPrice": 20}, {"name": "قمح بليلة", "price": 10, "category": "بقالة", "unit": "ربع كيلو", "image": "🏪", "id": 1135, "merchantPrice": 10}, {"name": "سميد بسبوسة", "price": 20, "category": "بقالة", "unit": "ربع كيلو", "image": "🏪", "id": 1136, "merchantPrice": 20}, {"name": "حلبة حصى", "price": 25, "category": "بقالة", "unit": "ربع كيلو", "image": "🏪", "id": 1137, "merchantPrice": 25}, {"name": "زيت جولد", "price": 70, "category": "بقالة", "unit": "كيلو إلا ربع", "image": "🫙", "id": 1138, "merchantPrice": 70}, {"name": "زيت جولد ٨٠٠", "price": 75, "category": "بقالة", "unit": "عبوة", "image": "🫙", "id": 1139, "merchantPrice": 75}, {"name": "زيت جولد", "price": 85, "category": "بقالة", "unit": "لتر", "image": "🫙", "id": 1140, "merchantPrice": 85}, {"name": "زيت كريستال ذرة", "price": 110, "category": "بقالة", "unit": "عبوة", "image": "🫙", "id": 1141, "merchantPrice": 110}, {"name": "زيت كريستال عباد", "price": 90, "category": "بقالة", "unit": "عبوة", "image": "🫙", "id": 1142, "merchantPrice": 90}, {"name": "سمن روابي / كريستال ٧٠٠جم", "price": 110, "category": "بقالة", "unit": "عبوة", "image": "🧈", "id": 1143, "merchantPrice": 110}, {"name": "توابل أكياس", "price": 18, "category": "عطارة", "unit": "كيس", "image": "🌿", "id": 1144, "merchantPrice": 18}, {"name": "كاري / كركم / بابريكا ٥٠جم", "price": 20, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1145, "merchantPrice": 20}, {"name": "فلفل أسود ناعم ٥٠جم", "price": 25, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1146, "merchantPrice": 25}, {"name": "فلفل حصى ٥٠جم", "price": 30, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1147, "merchantPrice": 30}, {"name": "كمون ناعم ٥٠جم", "price": 25, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1148, "merchantPrice": 25}, {"name": "كمون حصى ٥٠جم", "price": 30, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1149, "merchantPrice": 30}, {"name": "كزبرة ناعمة ٥٠جم", "price": 20, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1150, "merchantPrice": 20}, {"name": "كزبرة حصى ٥٠جم", "price": 25, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1151, "merchantPrice": 25}, {"name": "سبع بهارات ٥٠جم", "price": 25, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1152, "merchantPrice": 25}, {"name": "توم بودر ٥٠جم", "price": 20, "category": "عطارة", "unit": "عبوة", "image": "🧄", "id": 1153, "merchantPrice": 20}, {"name": "بصل بودر ٥٠جم", "price": 20, "category": "عطارة", "unit": "عبوة", "image": "🧅", "id": 1154, "merchantPrice": 20}, {"name": "كاكاو خام إسباني", "price": 100, "category": "عطارة", "unit": "ربع كيلو", "image": "🌿", "id": 1155, "merchantPrice": 100}, {"name": "بهارات فراخ ٥٠جم", "price": 20, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1156, "merchantPrice": 20}, {"name": "بهارات لحمة ٥٠جم", "price": 20, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1157, "merchantPrice": 20}, {"name": "بهارات كبسة ٥٠جم", "price": 20, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1158, "merchantPrice": 20}, {"name": "بهارات محشي ٥٠جم", "price": 20, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1159, "merchantPrice": 20}, {"name": "الزيوت الطبيعية الحواج", "price": 40, "category": "عطارة", "unit": "عبوة", "image": "🌿", "id": 1160, "merchantPrice": 40}];
+        let products; if(localStorage.getItem('tawferCatalogVersion')!==CATALOG_VERSION){ products=DEFAULT_PRODUCTS.slice(); localStorage.setItem('tawferProducts', JSON.stringify(products)); localStorage.setItem('tawferCatalogVersion', CATALOG_VERSION); } else { products = JSON.parse(localStorage.getItem('tawferProducts')) || DEFAULT_PRODUCTS.slice(); }
+        const SHOP_WHATSAPP='201033380835';
+        let cart = [];
+        let accounts = JSON.parse(localStorage.getItem('tawferAccounts')) || { 'عروض':0,'فراخ':0,'لحوم':0,'مجمدات':0,'خضار':0,'فاكهة':0,'بقالة':0,'عطارة':0 };
+        let orders = JSON.parse(localStorage.getItem('tawferOrders')) || [];
+        let currentUser = null;
+        let pendingWeightOrders = JSON.parse(localStorage.getItem('pendingWeightOrders')) || [];
+        let customerConfirmQueue = JSON.parse(localStorage.getItem('customerConfirmationOrders')) || [];
+
+        // متغيرات الميزان
+        let currentScaleProduct = null;
+        let currentProductWeight = 1000;
+
+
+        // وظائف مساعدة
+        function saveAll() {
+            localStorage.setItem('tawferProducts', JSON.stringify(products));
+            localStorage.setItem('tawferAccounts', JSON.stringify(accounts));
+            localStorage.setItem('tawferOrders', JSON.stringify(orders));
+            localStorage.setItem('pendingWeightOrders', JSON.stringify(pendingWeightOrders));
+            localStorage.setItem('customerConfirmationOrders', JSON.stringify(customerConfirmQueue));
+        }
+
+        function showNotification(msg, isError=false) {
+            let notif = document.getElementById('notification');
+            notif.innerText = msg;
+            notif.className = `fixed top-5 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full shadow-xl z-[100] text-center ${isError ? 'bg-red-600' : 'bg-green-600'} text-white notification`;
+            notif.classList.remove('hidden');
+            setTimeout(()=> notif.classList.add('hidden'), 2800);
+        }
+
+        function hideAllScreens() { document.querySelectorAll('#mainScreen, #developerLogin, #developerInterface, #userInterface, #accountsPanel, #userRegistration').forEach(el => el.classList.add('hidden')); }
+        function showMainScreen() { hideAllScreens(); document.getElementById('mainScreen').classList.remove('hidden'); }
+        function showDeveloperLogin() { hideAllScreens(); document.getElementById('developerLogin').classList.remove('hidden'); }
+        function showDeveloperInterface() { hideAllScreens(); document.getElementById('developerInterface').classList.remove('hidden'); displayProducts(); }
+        function showUserRegistration() { hideAllScreens(); document.getElementById('userRegistration').classList.remove('hidden'); }
+        function showUserShop() { hideAllScreens(); document.getElementById('userInterface').classList.remove('hidden'); displayUserProducts(); displayCustomerConfirmationOrders(); if(currentUser) document.getElementById('userWelcome').innerHTML = `👋 مرحبا ${currentUser.name}`; }
+        function showAccountsPanel() { hideAllScreens(); document.getElementById('accountsPanel').classList.remove('hidden'); displayAccounts(); displayUsers(); displayOrders(); displayPendingChicken(); }
+
+        // تسجيل المستخدم
+        function registerUser(e) {
+            e.preventDefault();
+            currentUser = { name: document.getElementById('userName').value, address: document.getElementById('userAddress').value, phone: document.getElementById('userPhone').value };
+            localStorage.setItem('tawferCurrentUser', JSON.stringify(currentUser));
+            showNotification(`أهلاً ${currentUser.name} 🎉`);
+            showUserShop();
+        }
+
+        // مطور
+        function checkDeveloperPassword(e) { e.preventDefault(); if(document.getElementById('developerPassword').value === '3edmelady') { showDeveloperInterface(); } else showNotification('الرقم السري غير صحيح', true); }
+
+        // ادارة المنتجات
+        function addProduct(e) {
+            e.preventDefault();
+            let name = document.getElementById('productName').value, price = parseFloat(document.getElementById('productPrice').value), merchantPrice = parseFloat(document.getElementById('merchantPrice').value), category = document.getElementById('productCategory').value, imageFile = document.getElementById('productImage').files[0];
+            let imageUrl = '';
+            if(imageFile) { let reader = new FileReader(); reader.onload = ev => { saveProd(ev.target.result); }; reader.readAsDataURL(imageFile); } else saveProd(getDefaultImage(category));
+            function saveProd(img) { products.push({ id: Date.now(), name, price, merchantPrice, category, image: img }); localStorage.setItem('tawferProducts', JSON.stringify(products)); displayProducts(); showNotification('تمت الإضافة'); document.getElementById('productName').value=''; document.getElementById('productPrice').value=''; document.getElementById('merchantPrice').value=''; document.getElementById('productImage').value=''; }
+        }
+        function getDefaultImage(cat) { const map = { 'خضار':'🥬','فاكهة':'🍎','مجمدات':'🧊','فراخ':'🐔','بقالة':'🏪','عطارة':'🌿','لحوم':'🥩','عروض':'🔥' }; return map[cat] || '📦'; }
+        function deleteProduct(id) { if(confirm('حذف المنتج؟')){ products = products.filter(p=>p.id!==id); saveAll(); displayProducts(); displayUserProducts(); showNotification('تم الحذف'); } }
+        function displayProducts() { let container = document.getElementById('productsList'); if(!container) return; container.innerHTML = products.map(p => `<div class="bg-gray-100 p-3 rounded-xl text-center"><div class="text-4xl">${p.image.startsWith('data')? `<img src="${p.image}" class="w-16 h-16 mx-auto rounded-full object-cover">` : p.image}</div><h4 class="font-bold">${p.name}</h4><p class="text-orange-600">مشتري: ${p.price} ج</p><p class="text-green-700">تاجر: ${p.merchantPrice} ج</p><button onclick="deleteProduct(${p.id})" class="bg-red-500 text-white px-3 py-1 rounded-lg mt-2">حذف</button></div>`).join(''); }
+        function displayUserProducts(filter='all') { let container = document.getElementById('userProductsList'); if(!container) return; let filtered = filter==='all' ? products : products.filter(p=>p.category===filter); container.innerHTML = filtered.map(p => `<div class="bg-white rounded-2xl shadow p-4 hover:scale-105 transition text-center"><div class="text-5xl">${p.image.startsWith('data')? `<img src="${p.image}" class="w-20 h-20 mx-auto rounded-xl object-cover">` : p.image}</div><h3 class="font-bold">${p.name}</h3><div class="text-orange-600 text-xl font-bold">${p.price} ج.م</div><div class="text-xs text-gray-500">${p.unit ? 'لل'+p.unit : 'للكيلو'}</div><button onclick="addToCart(${p.id})" class="mt-3 bg-orange-500 w-full py-2 rounded-xl text-white">➕ سلة</button></div>`).join(''); }
+        function filterProducts(cat) { document.querySelectorAll('.cat-filter').forEach(btn=>{ btn.classList.remove('bg-orange-500','text-white');btn.classList.add('bg-gray-200'); }); if(event.target.classList) event.target.classList.add('bg-orange-500','text-white'); displayUserProducts(cat); }
+
+        // اضافة للسلة و الميزان
+        function addToCart(pid) { let product = products.find(p=>p.id===pid); if(product && product.unit){ cart.push({ ...product, quantity:1, isWeighted:false, orderId: Date.now()+Math.random() }); updateCartCount(); showNotification(`تمت إضافة ${product.name} (${product.unit})`); return; } if(product){ currentScaleProduct = product; currentProductWeight = (product.category === 'مجمدات') ? 500 : 1000; document.getElementById('selectedProductName').innerText = product.name; document.getElementById('selectedProductCategory').innerText = product.category; document.getElementById('productPricePerKg').innerText = product.price; document.getElementById('commonWeightBtn').innerText = (product.category === 'مجمدات') ? '500g' : '1kg'; updateProductDisplay(); document.getElementById('digitalScaleModal').classList.remove('hidden'); } }
+
+        function hideDigitalScale() { document.getElementById('digitalScaleModal').classList.add('hidden'); }
+        function adjustProductWeight(amt) { currentProductWeight = Math.max(0, currentProductWeight+amt); updateProductDisplay(); }
+        function resetProductWeight() { currentProductWeight=0; updateProductDisplay(); }
+        function setCommonWeight() { currentProductWeight = (currentScaleProduct.category==='مجمدات')?500:1000; updateProductDisplay(); }
+        function setManualWeight() { let val = parseInt(document.getElementById('manualWeight').value); if(!isNaN(val) && val>=0) currentProductWeight=val; updateProductDisplay(); }
+        function updateProductDisplay() { document.getElementById('productWeight').innerText = currentProductWeight; let total = (currentProductWeight/1000)*currentScaleProduct.price; document.getElementById('productTotalPrice').innerText = total.toFixed(2); }
+
+        function addWeighedProductToCart() { if(currentProductWeight<=0){ showNotification('الوزن يجب أن يكون أكبر من صفر',true); return; } let orderId = Date.now()+Math.random(); let weightedItem = { ...currentScaleProduct, weight: currentProductWeight, calculatedPrice: (currentProductWeight/1000)*currentScaleProduct.price, calculatedMerchantPrice: (currentProductWeight/1000)*currentScaleProduct.merchantPrice, isWeighted: true, isChicken: false, developerConfirmed: true, customerConfirmed: true, orderId: orderId }; if(weightedItem.isChicken){ weightedItem.developerConfirmed = false; weightedItem.customerConfirmed = false; pendingWeightOrders.push(weightedItem); saveAll(); showNotification(`تم إضافة ${currentScaleProduct.name} بانتظار تأكيد المطور`); } else { cart.push(weightedItem); showNotification(`تمت إضافة ${currentScaleProduct.name} (${currentProductWeight}g)`); } updateCartCount(); hideDigitalScale(); saveAll(); }
+
+        // السلة
+        function updateCartCount() { document.getElementById('cartCount').innerText = cart.reduce((s,i)=>s+1,0); }
+        function showCart() { let container = document.getElementById('cartItems'); if(!cart.length){ container.innerHTML='<div class="text-center text-gray-500">السلة فارغة</div>'; } else { container.innerHTML = cart.map(item=>`<div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl"><div><div>${item.name}</div><div class="text-sm">${item.isWeighted? `وزن: ${item.weight}g - ${item.calculatedPrice.toFixed(2)} ج` : `${item.unit||''} - ${item.price} ج`}</div>${(item.isWeighted && item.category==='فراخ')?'<span class="text-yellow-600 text-xs">⚖️ الوزن هيتأكد معاك قبل التوصيل</span>':''}</div><button onclick="removeFromCart('${item.orderId||item.id}')" class="bg-red-500 text-white px-3 py-1 rounded">🗑️</button></div>`).join(''); } let total = cart.reduce((s,it)=> s + (it.isWeighted? it.calculatedPrice : (it.price * (it.quantity||1))),0); document.getElementById('cartTotal').innerHTML = total.toFixed(2)+' ج.م'; document.getElementById('cartModal').classList.remove('hidden'); }
+        function hideCart() { document.getElementById('cartModal').classList.add('hidden'); }
+        function removeFromCart(id) { cart = cart.filter(i=> (i.orderId||i.id) != id); updateCartCount(); if(document.getElementById('cartModal').classList.contains('hidden')===false) showCart(); saveAll(); }
+
+        function confirmOrder() { if(cart.some(i=> i.isChicken && (!i.developerConfirmed || !i.customerConfirmed))){ showNotification('يوجد فراخ غير مؤكدة من المطور أو العميل',true); return; } if(cart.length===0){ showNotification('السلة فارغة',true); return; } if(cart.some(i=> i.isWeighted && i.category==='فراخ') && !confirm('⚖️ وزن الفراخ تقريبي، هنأكد معاك الوزن الفعلي والسعر النهائي قبل التوصيل. تكمل الطلب؟')) return; let customerTotal = cart.reduce((s,i)=> s + (i.isWeighted? i.calculatedPrice : i.price),0); let merchantTotal = cart.reduce((s,i)=> s + (i.isWeighted? i.calculatedMerchantPrice : i.merchantPrice),0); cart.forEach(i=> { accounts[i.category] = (accounts[i.category]||0) + (i.isWeighted? i.calculatedMerchantPrice : i.merchantPrice); }); let order = { id: Date.now(), items: cart.map(i=>({name:i.name, qty:i.isWeighted?`${i.weight}g`:(i.unit||1), price:i.isWeighted?i.calculatedPrice:i.price, chicken: i.isWeighted && i.category==='فراخ'})), customerTotal, merchantTotal, profit:customerTotal-merchantTotal, date: new Date().toLocaleString('ar-EG'), user: currentUser ? {...currentUser} : null }; orders.push(order); sendOrderWhatsApp(order); cart = []; saveAll(); updateCartCount(); hideCart(); showNotification('تم إرسال طلبك على الواتساب ✅'); showUserShop(); }
+
+        // ادارة الحسابات
+        function displayAccounts() { let grid = document.getElementById('accountsGrid'); if(!grid)return; let totalProfit = orders.reduce((s,o)=>s+(o.profit||0),0); grid.innerHTML = `<div class="bg-gradient-to-r from-orange-600 to-red-600 text-white p-5 rounded-2xl text-center col-span-3"><div class="text-3xl">💰</div><div class="text-xl">إجمالي الربح</div><div class="text-3xl font-bold">${totalProfit.toFixed(2)} ج.م</div></div>`+ Object.entries(accounts).map(([cat,val])=>`<div class="bg-white p-4 rounded-2xl shadow text-center"><div class="text-3xl">${getDefaultImage(cat)}</div><div class="font-bold">${cat}</div><div class="text-green-700 text-xl">${val.toFixed(2)} ج</div></div>`).join(''); }
+        function displayUsers() { let usersMap = new Map(); orders.forEach(o=>{ if(o.user) usersMap.set(o.user.phone, o.user); }); let html = Array.from(usersMap.values()).map(u=>`<div class="border-b p-2"><span class="font-bold">${u.name}</span> | 📞${u.phone} | ${u.address}</div>`).join(''); document.getElementById('usersList').innerHTML = html || '<div class="text-gray-400">لا يوجد عملاء</div>'; }
+        function displayOrders() { document.getElementById('ordersList').innerHTML = orders.slice().reverse().map(o=>`<div class="border p-3 rounded-lg bg-gray-50"><div>🆔 ${o.id} | 📅 ${o.date}</div><div>💰 إجمالي المشتري: ${o.customerTotal.toFixed(2)} ج · ربح: ${o.profit.toFixed(2)} ج</div><div class="text-sm text-gray-600">${o.user? `${o.user.name}` : 'زائر'}</div></div>`).join('') || 'لا توجد طلبات'; }
+        function displayPendingChicken() { let chicken = pendingWeightOrders.filter(p=>p.isChicken); let html = chicken.map(c=>`<div class="bg-yellow-100 p-3 rounded-xl flex justify-between items-center"><div><div>🐔 ${c.name} | الوزن المطلوب: ${c.weight}g</div><div class="text-sm">السعر: ${c.calculatedPrice.toFixed(2)} ج</div></div><div><input id="weight_${c.orderId}" type="number" value="${c.weight}" class="w-20 border rounded p-1 text-center"><button onclick="confirmWeightOrder(${c.orderId})" class="bg-green-600 text-white px-3 py-1 rounded mr-2">تأكيد</button><button onclick="rejectWeightOrder(${c.orderId})" class="bg-red-600 text-white px-3 py-1 rounded">رفض</button></div></div>`).join(''); document.getElementById('pendingChickenList').innerHTML = html || 'لا توجد طلبات معلقة'; }
+        function confirmWeightOrder(orderId) { let idx = pendingWeightOrders.findIndex(o=>o.orderId===orderId); if(idx===-1)return; let actual = parseInt(document.getElementById(`weight_${orderId}`).value); if(actual<=0){ showNotification('وزن غير صالح',true); return; } let order = pendingWeightOrders[idx]; order.weight = actual; order.calculatedPrice = (actual/1000)*order.price; order.calculatedMerchantPrice = (actual/1000)*order.merchantPrice; order.developerConfirmed = true; order.customerConfirmed = false; customerConfirmQueue.push(order); pendingWeightOrders.splice(idx,1); saveAll(); displayPendingChicken(); showNotification('تم تأكيد الوزن، ينتظر موافقة العميل'); }
+        function rejectWeightOrder(orderId) { pendingWeightOrders = pendingWeightOrders.filter(o=>o.orderId!==orderId); saveAll(); displayPendingChicken(); showNotification('تم رفض الطلب'); }
+        function displayCustomerConfirmationOrders() { let notifDivs = document.querySelectorAll('.chicken-notif'); notifDivs.forEach(d=>d.remove()); customerConfirmQueue.forEach(order=>{ let div = document.createElement('div'); div.className = 'chicken-notif fixed bottom-4 left-4 bg-white shadow-xl border-r-4 border-orange-500 p-3 rounded-xl z-50 max-w-xs'; div.innerHTML = `<div class="font-bold">⚖️ تأكيد وزن الفراخ</div><div>${order.name} | الوزن المقترح: ${order.weight}g</div><div class="text-sm">السعر: ${order.calculatedPrice.toFixed(2)} ج</div><div class="flex gap-2 mt-2"><button onclick="customerConfirm(${order.orderId})" class="bg-green-600 text-white px-3 py-1 rounded">موافق</button><button onclick="customerReject(${order.orderId})" class="bg-red-600 text-white px-3 py-1 rounded">رفض</button></div>`; document.body.appendChild(div); }); }
+        window.customerConfirm = function(orderId){ let idx = customerConfirmQueue.findIndex(o=>o.orderId===orderId); if(idx!==-1){ let item = customerConfirmQueue[idx]; item.customerConfirmed = true; cart.push(item); customerConfirmQueue.splice(idx,1); saveAll(); updateCartCount(); showNotification(`تم قبول ${item.name} بوزن ${item.weight}g`); displayCustomerConfirmationOrders(); } };
+        window.customerReject = function(orderId){ customerConfirmQueue = customerConfirmQueue.filter(o=>o.orderId!==orderId); saveAll(); displayCustomerConfirmationOrders(); showNotification('تم رفض الوزن'); };
+        function sendOrderWhatsApp(order) { let lines = ['🛒 طلب جديد - توفير ماركت', '']; order.items.forEach(it=>{ lines.push(`• ${it.name} | ${it.qty} | ${Number(it.price).toFixed(2)} ج${it.chicken?' ⚖️ (الوزن محتاج تأكيد)':''}`); }); lines.push('', `💰 الإجمالي: ${order.customerTotal.toFixed(2)} ج.م`); if(order.user){ lines.push('', `👤 ${order.user.name}`, `📞 ${order.user.phone}`, `📍 ${order.user.address}`); } if(order.items.some(it=>it.chicken)) lines.push('', '⚖️ وزن الفراخ محتاج تأكيد مع العميل قبل التوصيل، والسعر النهائي حسب الوزن الفعلي'); window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank'); }
+        function resetAllAccounts() { if(confirm('تصفير كل الحسابات والطلبات؟')){ accounts = {'عروض':0,'فراخ':0,'لحوم':0,'مجمدات':0,'خضار':0,'فاكهة':0,'بقالة':0,'عطارة':0}; orders=[]; pendingWeightOrders=[]; customerConfirmQueue=[]; saveAll(); displayAccounts(); displayUsers(); displayOrders(); displayPendingChicken(); showNotification('تم التصفير'); } }
+
+
+        window.onload = ()=>{ displayProducts(); if(localStorage.getItem('tawferCurrentUser')) currentUser=JSON.parse(localStorage.getItem('tawferCurrentUser')); updateCartCount(); if(new URLSearchParams(location.search).has('shop')){ if(currentUser) showUserShop(); else showUserRegistration(); } };
+    </script>
+</body>
+</html>
